@@ -3,12 +3,31 @@ import { db } from '@/lib/db';
 
 export async function GET(req: NextRequest) {
   try {
+    // First, create or get a test user
+    let user = await db.user.findUnique({
+      where: { email: 'developer@oxx.ai' }
+    });
+
+    if (!user) {
+      user = await db.user.create({
+        data: {
+          email: 'developer@oxx.ai',
+          name: 'Developer User',
+          role: 'admin',
+          preferences: {
+            theme: 'light',
+            notifications: true
+          }
+        }
+      });
+    }
+
     // Create a test project
     const project = await db.project.create({
       data: {
         title: 'My First Project',
         description: 'Created via API test',
-        userId: 'dev-user-1', // match your dev user ID
+        userId: user.id,
         status: 'active',
         priority: 'medium',
         metadata: {
@@ -23,7 +42,7 @@ export async function GET(req: NextRequest) {
       data: {
         title: 'Meeting Notes',
         content: 'Initial meeting notes for the project setup',
-        userId: 'dev-user-1',
+        userId: user.id,
         tags: JSON.stringify(['meeting', 'setup', 'important']),
         metadata: {
           project: project.id,
@@ -36,13 +55,19 @@ export async function GET(req: NextRequest) {
       success: true, 
       project,
       note,
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name
+      },
       message: 'Sample data created successfully!'
     });
   } catch (error) {
     console.error('Error creating sample data:', error);
     return Response.json({ 
       success: false, 
-      error: 'Failed to create sample data' 
+      error: 'Failed to create sample data',
+      details: error.message 
     }, { status: 500 });
   }
 }

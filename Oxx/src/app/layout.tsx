@@ -1,11 +1,8 @@
-"use client"
-
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { Providers } from "@/components/providers";
-import { useSession } from "next-auth/react";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -46,8 +43,6 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const { data: session } = useSession();
-
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -72,15 +67,6 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
       >
         <Providers>
-          {/* Debug Session Info */}
-          <div className="fixed top-0 left-0 z-50 bg-black text-white p-2 text-xs">
-            {session ? (
-              <span>Logged in as: {session.user?.email} (Role: {session.user?.role})</span>
-            ) : (
-              <span>Not logged in</span>
-            )}
-          </div>
-          
           {children}
           <Toaster />
         </Providers>
